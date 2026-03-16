@@ -1,0 +1,1 @@
+# Fix ng serve errors&#10;&#10;- [ ] 1. Edit src/app/components/dashboard/dashboard.html prop names&#10;- [ ] 2. Edit src/app/components/dashboard/dashboard.ts deleteExpense&#10;- [ ] 3. Test ng serve&#10;

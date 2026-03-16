@@ -1,0 +1,1 @@
+# Task: Upgrade favicon to minimalist SVG&#10;&#10;## Steps:&#10;- [ ] 1. Create public/favicon.svg with minimalist money bag SVG icon.&#10;- [ ] 2. Edit src/index.html to replace ICO favicon link with SVG.&#10;- [ ] 3. Verify changes and complete task.&#10;

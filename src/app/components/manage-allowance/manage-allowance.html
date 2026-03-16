@@ -1,0 +1,201 @@
+<div class="page-wrapper animate-fade-in">
+
+    <div class="page-header">
+        <h1>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v6m0 6v6m9.66-9.66l-5.2 3M7.54 14.66l-5.2 3m13.32-10.32l-5.2-3M7.54 9.34l-5.2-3"/>
+            </svg>
+            Manage Allowance
+        </h1>
+        <p>Set and update your budget configuration.</p>
+    </div>
+
+    <!-- Success Banner -->
+    @if (saved()) {
+    <div class="alert-banner alert-safe animate-slide-down" style="margin-bottom:20px">
+        <span class="alert-icon">✅</span>
+        <div>
+            <div class="alert-title">Allowance Saved!</div>
+            <div class="alert-body">Your budget has been updated successfully.</div>
+        </div>
+    </div>
+    }
+
+    <div class="allowance-grid">
+
+        <!-- Form -->
+        <div class="glass-card p-24">
+            <h2 style="font-size:1.1rem;margin-bottom:20px">Configure Your Budget</h2>
+
+            <form #allowForm="ngForm" (ngSubmit)="onSubmit(allowForm)" novalidate>
+
+                <!-- Amount -->
+                <div class="form-group" style="margin-bottom:20px">
+                    <label class="form-label" for="amount">Allowance Amount (₱)</label>
+                    <div class="form-input-icon-wrap">
+                        <span class="input-icon">₱</span>
+                        <input id="amount" name="amount" type="number" class="form-input" min="1"
+                            placeholder="e.g. 1500" [(ngModel)]="amount_val" required>
+                    </div>
+                </div>
+
+                <!-- Budget Type Toggle -->
+                <div class="form-group" style="margin-bottom:20px">
+                    <label class="form-label">Budget Type</label>
+                    <div class="type-toggle">
+                        <button type="button" class="type-btn" [class.selected]="type_val === 'daily'"
+                            (click)="type_val = 'daily'">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/>
+                                <line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                            Daily
+                        </button>
+                        <button type="button" class="type-btn" [class.selected]="type_val === 'weekly'"
+                            (click)="type_val = 'weekly'">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            Weekly
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Income Sources -->
+                <div class="form-group" style="margin-bottom:24px">
+                    <label class="form-label">Income Sources</label>
+                    <div class="sources-grid">
+                        <button type="button" class="source-btn" [class.selected]="hasSource('allowance')"
+                            (click)="toggleSource('allowance')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            </svg>
+                            Allowance
+                        </button>
+                        <button type="button" class="source-btn" [class.selected]="hasSource('scholarship')"
+                            (click)="toggleSource('scholarship')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
+                            Scholarship
+                        </button>
+                        <button type="button" class="source-btn" [class.selected]="hasSource('parttime')"
+                            (click)="toggleSource('parttime')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                            </svg>
+                            Part-time Job
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg"
+                    [disabled]="allowForm.invalid || amount_val <= 0 || loading()">
+                    @if (loading()) { <span class="spinner-sm"></span> Saving… }
+                    @else {
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save Allowance
+                    }
+                </button>
+
+            </form>
+        </div>
+
+        <!-- Current Summary -->
+        <div>
+            @if (currentAllowance) {
+            <div class="glass-card p-24">
+                <h2 style="font-size:1.1rem;margin-bottom:20px">Current Configuration</h2>
+
+                <div class="summary-row">
+                    <span class="summary-label">Budget Amount</span>
+                    <span class="summary-value">{{ formatCurrency(currentAllowance.amount) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Budget Type</span>
+                    <span class="badge badge-primary" style="display: flex; align-items: center; gap: 6px;">
+                        @if (currentAllowance.type === 'daily') {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                            </svg>
+                            Daily
+                        } @else {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            Weekly
+                        }
+                    </span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Income Sources</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">
+                        @for (src of currentAllowance.sources; track src) {
+                        <span class="badge badge-primary">{{ sourceLabels[src] }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="tips-box">
+                    <h3 style="font-size:0.85rem;margin-bottom:8px; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4"/>
+                            <path d="M12 8h.01"/>
+                        </svg>
+                        Budgeting Tips
+                    </h3>
+                    <ul
+                        style="font-size:0.82rem;color:var(--color-text-muted);padding-left:16px;display:flex;flex-direction:column;gap:6px">
+                        <li>For ₱{{ currentAllowance.amount }} {{ currentAllowance.type }}, aim to spend no more than {{
+                            formatCurrency(currentAllowance.amount * 0.75) }} before the end of the period.</li>
+                        <li>Set your "alerts" to trigger at ₱{{ formatCurrency(currentAllowance.amount * 0.25) }}
+                            remaining.</li>
+                        <li>Review your analytics every {{ currentAllowance.type === 'daily' ? 'evening' : 'weekend' }}
+                            to stay on track.</li>
+                    </ul>
+                </div>
+            </div>
+            } @else {
+            <div class="glass-card p-24 text-center">
+                <div class="empty-icon" style="margin-bottom:12px;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.5;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                        <path d="M12 18V6"/>
+                    </svg>
+                </div>
+                <p style="color:var(--color-text-muted)">No allowance configured yet. Fill out the form to get started!
+                </p>
+            </div>
+            }
+        </div>
+
+    </div>
+
+</div>

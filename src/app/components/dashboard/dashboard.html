@@ -1,0 +1,213 @@
+<div class="page-header">
+  <div class="flex justify-between items-center">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Welcome back, {{ auth.currentUser()?.displayName }}! Here's your financial overview.</p>
+    </div>
+    <a routerLink="/expenses/add" class="btn primary" style="display: flex; align-items: center; gap: 8px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Expense
+    </a>
+  </div>
+</div>
+
+<!-- Alert for zero allowance -->
+@if (totalBudget === 0) {
+  <div class="alert-box alert-warning mb-6">
+    <div style="font-size: 24px;">💡</div>
+    <div>
+      <div style="font-weight: 600; margin-bottom: 4px; color: var(--text-primary);">Set your allowance to get started</div>
+      <div class="text-secondary" style="font-size: 14px;">Visit Allowance Settings to configure your budget.</div>
+    </div>
+  </div>
+}
+
+<!-- Budget Alert -->
+@if (budgetStatus !== 'safe' && totalBudget > 0) {
+  <div class="alert-box {{ alertClass }} mb-6">
+    <div style="font-size: 24px;">{{ alertIcon }}</div>
+    <div>
+      <div style="font-weight: 600; margin-bottom: 4px; color: var(--text-primary);">{{ alertTitle }}</div>
+      <div class="text-secondary" style="font-size: 14px;">{{ alertBody }}</div>
+    </div>
+  </div>
+}
+
+<!-- Summary Cards -->
+<div class="form-grid mb-6" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+  <div class="card flex-col justify-between" style="padding: 24px;">
+    <div class="flex justify-between items-center mb-6">
+      <div class="nav-label" style="margin: 0">TOTAL BUDGET</div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.5;">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+        <path d="M12 18V6"/>
+      </svg>
+    </div>
+    <div>
+      <h2 style="font-size: 28px; font-weight: 700; line-height: 1;">{{ formatCurrency(totalBudget) }}</h2>
+      <p class="text-muted" style="font-size: 14px; margin-top: 8px;">&mdash; allowance</p>
+    </div>
+  </div>
+
+  <div class="card flex-col justify-between" style="padding: 24px;">
+    <div class="flex justify-between items-center mb-6">
+      <div class="nav-label" style="margin: 0">TOTAL SPENT</div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.5;">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </div>
+    <div>
+      <h2 style="font-size: 28px; font-weight: 700; line-height: 1;">{{ formatCurrency(totalSpent) }}</h2>
+      <p class="text-muted" style="font-size: 14px; margin-top: 8px;">{{ transactionCount }} transactions</p>
+    </div>
+  </div>
+
+  <div class="card flex-col justify-between" style="padding: 24px;">
+    <div class="flex justify-between items-center mb-6">
+      <div class="nav-label" style="margin: 0">REMAINING</div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.5;">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+    </div>
+    <div>
+      <h2 style="font-size: 28px; font-weight: 700; line-height: 1;" [class.text-danger]="remaining < 0">{{ formatCurrency(remaining) }}</h2>
+      <p class="text-muted" style="font-size: 14px; margin-top: 8px;">Available balance</p>
+    </div>
+  </div>
+
+  <div class="card flex-col justify-between" style="padding: 24px;">
+    <div class="flex justify-between items-center mb-6">
+      <div class="nav-label" style="margin: 0">BUDGET USED</div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.5;">
+        <line x1="12" y1="20" x2="12" y2="10"/>
+        <line x1="18" y1="20" x2="18" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="16"/>
+      </svg>
+    </div>
+    <div>
+      <h2 style="font-size: 28px; font-weight: 700; line-height: 1;" [class.text-danger]="budgetStatus === 'critical'">{{ usagePercent }}%</h2>
+      <p class="text-muted" style="font-size: 14px; margin-top: 8px;">of total allowance</p>
+    </div>
+  </div>
+</div>
+
+<div class="form-grid" style="grid-template-columns: 2fr 1fr; align-items: start;">
+  <!-- Recent Expenses -->
+  <div class="card flex-col" style="height: 100%;">
+    <div class="card-header">
+      <div class="card-title">Recent Expenses</div>
+      <div style="display: flex; gap: 8px;">
+        <button (click)="clearAllExpenses()" class="btn sm" style="padding: 8px 16px; background: rgba(194,120,120,0.1); color: var(--loss); border-color: var(--loss);" title="Clear All Expenses">Clear All</button>
+        <a routerLink="/expenses/add" class="btn sm" style="padding: 8px 16px;">+ New</a>
+      </div>
+    </div>
+
+    @if (recentExpenses.length === 0) {
+      <div class="flex-col items-center justify-center flex" style="flex: 1; text-align: center; color: var(--text-muted); opacity: 0.8;">
+        <div style="font-size: 48px; margin-bottom: 24px;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.5;">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <p style="margin-bottom: 24px; font-size: 14px;">No expenses recorded yet.</p>
+        <a routerLink="/expenses/add" class="btn primary sm" style="color: #1c1c1e;">Add your first expense</a>
+      </div>
+    } @else {
+      <div class="flex-col gap-4" style="flex: 1; overflow-y: auto;">
+        @for (expense of recentExpenses; track expense.id) {
+          <div class="flex items-center justify-between" style="padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+            <div class="flex items-center gap-4">
+              <div class="coin-icon" style="background: var(--bg-primary); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;" [style.color]="getCategoryInfo(expense.category).color" [innerHTML]="getCategoryIcon(expense.category)">
+              </div>
+              <div class="flex-col">
+                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px; font-size: 16px;">{{ expense.notes || getCategoryInfo(expense.category).label }}</div>
+                <div style="font-size: 13px; color: var(--text-secondary);">{{ expense.date | date:'mediumDate' }} • {{ getCategoryInfo(expense.category).label }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div style="font-weight: 700; color: var(--text-primary);">-{{ formatCurrency(expense.amount) }}</div>
+              <button (click)="deleteExpense(expense.id)" style="background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 4px; font-size: 18px; transition: color 0.2s;" onmouseover="this.style.color='var(--loss)'" onmouseout="this.style.color='var(--text-muted)'" title="Delete">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  <line x1="10" y1="11" x2="10" y2="17"/>
+                  <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="flex-col gap-4" style="height: 100%;">
+    <!-- Financial Tip -->
+    <div class="card" style="flex: 1;">
+      <div class="card-header" style="margin-bottom: 24px;">
+        <div class="card-title" style="font-size: 18px; display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          Financial Tip
+        </div>
+        <button (click)="nextTip()" style="background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 14px; display: flex; align-items: center; gap: 4px;">
+          Next
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+      @if (currentTip()) {
+        <div class="flex-col items-center text-center">
+          <div style="font-size: 56px; margin-bottom: 16px;">{{ currentTip()!.icon }}</div>
+          <div style="font-weight: 700; margin-bottom: 12px; font-size: 16px;">{{ currentTip()!.title }}</div>
+          <div style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">{{ currentTip()!.body }}</div>
+        </div>
+      }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="flex: 1;">
+      <div class="card-header" style="margin-bottom: 20px;">
+        <div class="card-title" style="font-size: 18px;">Quick Actions</div>
+      </div>
+      <div class="flex-col gap-3">
+        <a routerLink="/expenses/add" class="btn" style="width: 100%; text-align: left; padding: 14px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.8;">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Log an Expense
+        </a>
+        <a routerLink="/analytics" class="btn" style="width: 100%; text-align: left; padding: 14px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.8;">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          View Analytics
+        </a>
+        <a routerLink="/allowance" class="btn" style="width: 100%; text-align: left; padding: 14px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.8;">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v6m0 6v6m9.66-9.66l-5.2 3M7.54 14.66l-5.2 3m13.32-10.32l-5.2-3M7.54 9.34l-5.2-3"/>
+          </svg>
+          Manage Allowance
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

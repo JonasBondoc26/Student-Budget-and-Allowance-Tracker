@@ -1,0 +1,81 @@
+<div class="auth-container">
+  <div class="auth-card animate-scale-up">
+    
+    <div class="auth-header">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to SpendWise to continue managing your allowance.</p>
+    </div>
+
+    @if (error()) {
+      <div class="auth-alert error-alert animate-shake">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-text">{{ error() }}</span>
+      </div>
+    }
+
+    <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" class="auth-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-container">
+          <span class="input-icon">✉️</span>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            [(ngModel)]="email" 
+            required 
+            placeholder="student@example.com"
+            #emailInput="ngModel"
+            [class.invalid]="emailInput.invalid && (emailInput.dirty || emailInput.touched)">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-container">
+          <span class="input-icon">🔒</span>
+          <input 
+            [type]="showPass() ? 'text' : 'password'" 
+            id="password" 
+            name="password" 
+            [(ngModel)]="password" 
+            required 
+            placeholder="••••••••"
+            #passInput="ngModel"
+            [class.invalid]="passInput.invalid && (passInput.dirty || passInput.touched)">
+          <button 
+            type="button" 
+            class="toggle-pass-btn" 
+            (click)="showPass.set(!showPass())" 
+            title="Toggle Password Visibility">
+            {{ showPass() ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary auth-submit" [disabled]="loginForm.invalid || loading()">
+        @if (loading()) {
+          <span class="spinner"></span>
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a routerLink="/register" class="text-link">Register here</a></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Background decorations -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+</div>

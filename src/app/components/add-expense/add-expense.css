@@ -1,0 +1,135 @@
+/* Add Expense layout */
+.add-expense-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+}
+
+/* Category Grid */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.cat-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid transparent;
+    color: var(--color-text-muted);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.cat-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text);
+}
+
+.cat-btn.selected {
+    background: color-mix(in srgb, var(--cat-color) 15%, transparent);
+    border-color: var(--cat-color);
+    color: var(--cat-color);
+}
+
+.cat-btn-emoji {
+    font-size: 1.5rem;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cat-btn-emoji svg {
+    width: 28px;
+    height: 28px;
+}
+
+.cat-btn-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* Selected Category Preview */
+.selected-cat-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.cat-preview-emoji {
+    font-size: 2.2rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cat-preview-emoji svg {
+    width: 32px;
+    height: 32px;
+}
+
+/* Balance Preview */
+.balance-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+}
+
+.balance-row span:first-child {
+    color: var(--color-text-muted);
+}
+
+.balance-row span:last-child {
+    font-weight: 600;
+}
+
+.balance-total span:last-child {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-top-color: rgba(0, 0, 0, 0.7);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+}
+
+@media (max-width: 900px) {
+    .add-expense-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
